@@ -204,6 +204,9 @@
   const input = document.getElementById("q");
   const engineEl = document.getElementById("engine");
 
+  // 站内页面：输入这个词回车直接打开
+  const PAGES = { mail: ["Mail", "mail.html"] };
+
   function parse(v) {
     const m = v.match(/^(\S+)\s+(.+)$/);
     if (m && engines[m[1].toLowerCase()]) return [engines[m[1].toLowerCase()], m[2]];
@@ -218,6 +221,13 @@
       engineEl.style.opacity = document.activeElement === input ? 0 : 1;
       return;
     }
+    // 页面内指令：输入 mail 回车进邮箱页
+    if (PAGES[v.toLowerCase()]) {
+      engineEl.style.opacity = 1;
+      engineEl.textContent = "→ " + PAGES[v.toLowerCase()][0];
+      engineEl.classList.add("on");
+      return;
+    }
     const [[name]] = parse(v);
     engineEl.style.opacity = 1;
     engineEl.textContent = name === "Google" ? "" : name;
@@ -229,6 +239,7 @@
     e.preventDefault();
     const v = input.value.trim();
     if (!v) return;
+    if (PAGES[v.toLowerCase()]) { location.href = PAGES[v.toLowerCase()][1]; return; }
     if (!/\s/.test(v) && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v)) {
       location.href = /^https?:\/\//i.test(v) ? v : "https://" + v;
       return;
