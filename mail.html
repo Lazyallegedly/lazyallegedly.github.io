@@ -78,13 +78,13 @@
   /* 手机：每排 3 个 */
   @media (max-width: 400px)  { .wall { --cols: 3; } }
 
-  /* 页脚：最底部一行小字，压暗，和背景融在一起 */
+  /* 页脚：最底部一行坐标，压暗，和背景融在一起 */
   body { position: relative; }
   .foot {
     position: absolute; left: 0; right: 0;
     bottom: max(22px, env(safe-area-inset-bottom));
     text-align: center;
-    font-size: 11px; letter-spacing: .06em;
+    font-size: 11px; letter-spacing: .14em;
     color: #3a3a3a;
     padding: 0 16px;
   }
@@ -159,10 +159,6 @@
       <i style="--w:37.5px;--h:34.5px;--m:url(data:image/png;base64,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)"></i>
     </a>
   </nav>
-  <footer class="foot rise" style="--d:1.35s"><span>©</span> <span class="year"></span> Leo Liu · 此人很神秘，主要是懒。</footer>
-<script>
-  // 页脚年份：自动取当前年份
-  document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
-</script>
+  <footer class="foot rise" style="--d:1.35s">49.16° N, 123.13° W</footer>
 </body>
 </html>
