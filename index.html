@@ -161,18 +161,6 @@
   /* 悬停只变白（浅色模式下变黑），不用品牌色 */
   a.link:hover, a.link:focus-visible { color: var(--text); background: var(--hover-bg); outline: none; }
 
-  /* ========== 右下角时钟 ========== */
-  .clock {
-    position: fixed;
-    right: calc(28px + env(safe-area-inset-right));
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    font-size: 13px;
-    font-weight: 300;
-    letter-spacing: .08em;
-    font-variant-numeric: tabular-nums;
-    color: var(--faint);
-    user-select: none;
-  }
 </style>
 </head>
 <body>
@@ -185,8 +173,6 @@
   </form>
 
   <nav class="links" id="links"></nav>
-
-  <time class="clock rise" id="clock" style="--d:.9s"></time>
 
 <script>
   /* ========== 链接：在这里增删改 ==========
@@ -302,15 +288,6 @@
   input.addEventListener("focus", updateEngine);
   input.addEventListener("blur", updateEngine);
 
-  // ---- 右下角时钟：只显示时:分 ----
-  const clockEl = document.getElementById("clock");
-  function tick() {
-    const d = new Date();
-    const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    if (clockEl.textContent !== hm) clockEl.textContent = hm;
-  }
-  tick();
-  setInterval(tick, 1000);
 
 </script>
 </body>
