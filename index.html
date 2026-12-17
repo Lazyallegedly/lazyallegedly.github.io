@@ -20,8 +20,7 @@
     --rule-hover: rgba(255,255,255,.2);
     --hover-bg: rgba(255,255,255,.04);
     --kbd: #333;
-    --glow: rgba(255,255,255,.045);
-    --noise: .05;
+    --noise: .55;            /* 噪点强度：平均亮度不变，肉眼几乎看不到颗粒 */
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,15 +37,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ========== 背景：中心微光 + 极淡噪点 ========== */
-  body::before, body::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
-  }
-  body::before {
-    background: radial-gradient(ellipse 75% 60% at 50% 42%, var(--glow), transparent 75%);
-  }
+  /* ========== 背景：纯色 + 极淡噪点（不做渐变，避免色带） ========== */
   body::after {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
     opacity: var(--noise);
     mix-blend-mode: overlay;
   }
