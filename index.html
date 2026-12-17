@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161616">
 <title>Lazyallegedly</title>
 <!-- 网站图标：黑底白色句号 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='30' cy='41' r='7' fill='%23fff'/%3E%3C/svg%3E">
 <style>
-  /* ========== 颜色：深色 / 浅色跟随系统 ========== */
+  /* ========== 颜色：固定深色 ========== */
   :root {
     --bg: #161616;
     --text: #ededed;       /* 悬停、输入文字 */
@@ -23,21 +22,6 @@
     --kbd: #333;
     --glow: rgba(255,255,255,.028);
     --noise: .05;
-  }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #ffffff;
-      --text: #111111;
-      --icon: #b0b0b0;
-      --muted: #a6a6a6;
-      --faint: #c4c4c4;
-      --rule: rgba(0,0,0,.1);
-      --rule-hover: rgba(0,0,0,.18);
-      --hover-bg: rgba(0,0,0,.035);
-      --kbd: #dcdcdc;
-      --glow: rgba(0,0,0,0);        /* 白底不做光晕，只留噪点 */
-      --noise: .03;
-    }
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -148,7 +132,7 @@
   }
   a.link svg { width: 22px; height: 22px; flex-shrink: 0; }
   a.link svg.wide { width: 34px; }
-  /* 悬停只变白（浅色模式下变黑），不用品牌色 */
+  /* 悬停只变白，不用品牌色 */
   a.link:hover, a.link:focus-visible { color: var(--text); background: var(--hover-bg); outline: none; }
 
   /* ========== 右下角时钟 ========== */
