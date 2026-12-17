@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<!-- 网站图标：@ 符号（纯图形，各系统显示一致） -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e1e1e'/%3E%3Cg transform='translate%288 8%29 scale%282%29' fill='none' stroke='%23ededed' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --text: #ededed;
+    --link: #a8a8a8;
+    --muted: #6b6b6b;
+    --field: #262626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px 14vh;
+    -webkit-font-smoothing: antialiased;
+    animation: fade .6s ease both;
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ========== 搜索框 ========== */
+  /* ========== 霓虹线搜索框 ========== */
+  form { width: 100%; max-width: 560px; position: relative; }
+  input {
+    width: 100%;
+    padding: 12px 90px 12px 4px;
+    font-size: 16px;
+    font-family: inherit;
+    letter-spacing: .3px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+    caret-color: #fff;
+  }
+  input::placeholder { color: var(--muted); }
+  /* 底线：平时暗灰；点进去整条线慢慢亮起来（不移动） */
+  .line {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: rgba(255,255,255,.14);
+    pointer-events: none;
+    transition: background .6s ease;
+  }
+  form:hover .line { background: rgba(255,255,255,.22); }
+  .line::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,.35), #fff 50%, rgba(255,255,255,.35));
+    opacity: 0;
+    transition: opacity .7s cubic-bezier(.4, 0, .2, 1);
+  }
+  form:focus-within .line::after { opacity: 1; }
+
+  .engine {
+    position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--muted); pointer-events: none;
+    transition: color .2s, opacity .25s;
+  }
+  .engine.on { color: var(--text); }
+  kbd {
+    font-family: inherit; font-size: 11px;
+    border: 1px solid #3a3a3a; border-radius: 5px;
+    padding: 1px 6px;
+  }
+
+  /* ========== 链接：一行排开 ========== */
+  .links {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 14px 34px;
+    margin-top: 34px;
+  }
+  a.link {
+    display: flex; align-items: center; gap: 9px;
+    color: var(--link);
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: color .2s;
+  }
+  a.link {
+    width: 40px; height: 40px; justify-content: center;
+    border-radius: 12px;
+    transition: background .2s;
+  }
+  a.link:hover, a.link:focus-visible { background: #262626; }
+  a.link svg {
+    width: 22px; height: 22px; flex-shrink: 0;
+    color: var(--muted);
+    transition: color .25s;
+  }
+  a.link svg.wide { width: 34px; }
+  a.link:hover, a.link:focus-visible { color: var(--text); outline: none; }
+  a.link:hover svg, a.link:focus-visible svg { color: var(--brand); }
+
+</style>
+</head>
+<body>
+  <form id="search" autocomplete="off">
+    <input id="q" spellcheck="false" autocapitalize="off">
+    <span class="line"></span>
+    <span class="engine" id="engine"><kbd>⌘ K</kbd></span>
+  </form>
+
+  <nav class="links" id="links"></nav>
+
+<script>
+  /* ========== 链接：在这里增删改 ==========
+     图标直接写在文件里，不用联网也能显示。
+     格式：[显示名称, 网址, 图标SVG, 鼠标移上去时的图标颜色] */
+  const ICON = {
+    // 信封
+    fastmail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6.5l9 6.5 9-6.5"/></svg>`,
+    // 图片
+    wallhaven: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="2.5"/><circle cx="8.5" cy="9" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>`,
+    amazon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M.045 18.02c.072-.116.187-.124.348-.022 3.636 2.11 7.594 3.166 11.87 3.166 2.852 0 5.668-.533 8.447-1.595l.315-.14c.138-.06.234-.1.293-.13.226-.088.39-.046.525.13.12.174.09.336-.12.48-.256.19-.6.41-1.006.654-1.244.743-2.64 1.316-4.185 1.726a17.617 17.617 0 01-10.951-.577 17.88 17.88 0 01-5.43-3.35c-.1-.074-.151-.15-.151-.22 0-.047.021-.09.051-.13zm6.565-6.218c0-1.005.247-1.863.743-2.577.495-.71 1.17-1.25 2.04-1.615.796-.335 1.756-.575 2.912-.72.39-.046 1.033-.103 1.92-.174v-.37c0-.93-.105-1.558-.3-1.875-.302-.43-.78-.65-1.44-.65h-.182c-.48.046-.896.196-1.246.46-.35.27-.575.63-.675 1.096-.06.3-.206.465-.435.51l-2.52-.315c-.248-.06-.372-.18-.372-.39 0-.046.007-.09.022-.15.247-1.29.855-2.25 1.82-2.88.976-.616 2.1-.975 3.39-1.05h.54c1.65 0 2.957.434 3.888 1.29.135.15.27.3.405.48.12.165.224.314.283.45.075.134.15.33.195.57.06.254.105.42.135.51.03.104.062.3.076.615.01.313.02.493.02.553v5.28c0 .376.06.72.165 1.036.105.313.21.54.315.674l.51.674c.09.136.136.256.136.36 0 .12-.06.226-.18.314-1.2 1.05-1.86 1.62-1.963 1.71-.165.135-.375.15-.63.045a6.062 6.062 0 01-.526-.496l-.31-.347a9.391 9.391 0 01-.317-.42l-.3-.435c-.81.886-1.603 1.44-2.4 1.665-.494.15-1.093.227-1.83.227-1.11 0-2.04-.343-2.76-1.034-.72-.69-1.08-1.665-1.08-2.94l-.05-.076zm3.753-.438c0 .566.14 1.02.425 1.364.285.34.675.512 1.155.512.045 0 .106-.007.195-.02.09-.016.134-.023.166-.023.614-.16 1.08-.553 1.424-1.178.165-.28.285-.58.36-.91.09-.32.12-.59.135-.8.015-.195.015-.54.015-1.005v-.54c-.84 0-1.484.06-1.92.18-1.275.36-1.92 1.17-1.92 2.43l-.035-.02zm9.162 7.027c.03-.06.075-.11.132-.17.362-.243.714-.41 1.05-.5a8.094 8.094 0 011.612-.24c.14-.012.28 0 .41.03.65.06 1.05.168 1.172.33.063.09.099.228.099.39v.15c0 .51-.149 1.11-.424 1.8-.278.69-.664 1.248-1.156 1.68-.073.06-.14.09-.197.09-.03 0-.06 0-.09-.012-.09-.044-.107-.12-.064-.24.54-1.26.806-2.143.806-2.64 0-.15-.03-.27-.087-.344-.145-.166-.55-.257-1.224-.257-.243 0-.533.016-.87.046-.363.045-.7.09-1 .135-.09 0-.148-.014-.18-.044-.03-.03-.036-.047-.02-.077 0-.017.006-.03.02-.063v-.06z"/></svg>`,
+    facebook: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>`,
+    // 时钟（time.is）
+    clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>`,
+    dropbox: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 1.807L0 5.629l6 3.822 6.001-3.822L6 1.807zM18 1.807l-6 3.822 6 3.822 6-3.822-6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452l-6 3.822zM18 9.452l-6 3.822 6 3.822 6-3.822-6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822L6 18.371z"/></svg>`,
+    // 层叠方块（Glama）
+    glama: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5l9 4.5 9-4.5"/></svg>`,
+    mcp: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/></svg>`,
+    github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`,
+    // 柱状图（Artificial Analysis）
+    aa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18"/><rect x="5" y="11" width="3.2" height="6.5" rx="1"/><rect x="10.4" y="6" width="3.2" height="11.5" rx="1"/><rect x="15.8" y="13.5" width="3.2" height="4" rx="1"/></svg>`,
+    ifttt:  `<svg class="wide" viewBox="0 8 24 8" fill="currentColor"><path d="M0 8.82h2.024v6.36H0zm11.566 0h-3.47v2.024h1.446v4.337h2.024v-4.337h1.446V8.82zm5.494 0h-3.47v2.024h1.446v4.337h2.024v-4.337h1.446V8.82zm5.494 0h-3.47v2.024h1.446v4.337h2.024v-4.337H24V8.82zM7.518 10.843V8.82H2.892v6.36h2.024v-1.734H6.65v-2.024H4.916v-.578z"/></svg>`,
+  };
+  const links = [
+    ["Fastmail",  "https://app.fastmail.com/",    ICON.fastmail,  "#4f9cf9"],
+    ["Wallhaven", "https://wallhaven.cc/hot",     ICON.wallhaven, "#ededed"],
+    ["Amazon",    "https://www.amazon.ca",        ICON.amazon,    "#ff9900"],
+    ["Facebook",  "https://www.facebook.com",     ICON.facebook,  "#1877f2"],
+    ["Artificial Analysis", "https://artificialanalysis.ai/zh", ICON.aa, "#ededed"],
+    ["time.is UTC", "https://time.is/zh/UTC", ICON.clock, "#ededed"],
+    ["Dropbox",   "https://www.dropbox.com",     ICON.dropbox, "#0061ff"],
+    ["GitHub",    "https://github.com",          ICON.github,  "#ffffff"],
+  ];
+
+  /* ========== 搜索前缀：「前缀 + 空格 + 关键词」 ==========
+     比如「a 手套」在 Amazon 搜，「w 山」在 Wallhaven 搜，
+     「gh react」搜 GitHub，「m 咖啡」查地图，「t hello」翻译成中文 */
+  const engines = {
+    a: ["Amazon",    "https://www.amazon.ca/s?k="],
+    w: ["Wallhaven", "https://wallhaven.cc/search?q="],
+    y: ["YouTube",   "https://www.youtube.com/results?search_query="],
+    b: ["Bilibili",  "https://search.bilibili.com/all?keyword="],
+    gh: ["GitHub",   "https://github.com/search?q="],
+    m: ["Maps",      "https://www.google.com/maps/search/"],
+    t: ["Translate", "https://translate.google.com/?sl=auto&tl=zh-CN&op=translate&text="],
+  };
+  const DEFAULT = ["Google", "https://www.google.com/search?q="];
+
+  // ---- 渲染链接 ----
+  const nav = document.getElementById("links");
+  links.forEach(([name, url, icon, brand]) => {
+    const a = document.createElement("a");
+    a.className = "link";
+    a.href = url;
+    a.style.setProperty("--brand", brand || "#ededed");
+    a.innerHTML = icon;
+    a.title = name;
+    a.setAttribute("aria-label", name);
+    nav.appendChild(a);
+  });
+
+  // ---- 搜索 ----
+  const form = document.getElementById("search");
+  const input = document.getElementById("q");
+  const engineEl = document.getElementById("engine");
+
+  function parse(v) {
+    const m = v.match(/^(\S+)\s+(.+)$/);
+    if (m && engines[m[1].toLowerCase()]) return [engines[m[1].toLowerCase()], m[2]];
+    return [DEFAULT, v];
+  }
+  function updateEngine() {
+    const v = input.value.trim();
+    // 空着时显示 ⌘K 快捷键；用了前缀就显示网站名；普通搜索不显示
+    if (!v) {
+      engineEl.innerHTML = "<kbd>⌘ K</kbd>";
+      engineEl.classList.remove("on");
+      engineEl.style.opacity = document.activeElement === input ? 0 : 1;
+      return;
+    }
+    const [[name]] = parse(v);
+    engineEl.style.opacity = 1;
+    engineEl.textContent = name === "Google" ? "" : name;
+    engineEl.classList.add("on");
+  }
+  input.addEventListener("input", updateEngine);
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = input.value.trim();
+    if (!v) return;
+    if (!/\s/.test(v) && /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v)) {
+      location.href = /^https?:\/\//i.test(v) ? v : "https://" + v;
+      return;
+    }
+    const [[, base], q] = parse(v);
+    location.href = base + encodeURIComponent(q);
+  });
+
+  document.addEventListener("keydown", e => {
+    const cmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+    if ((cmdK || e.key === "/") && document.activeElement !== input) {
+      e.preventDefault();
+      input.focus();
+    } else if (e.key === "Escape" && document.activeElement === input) {
+      input.value = "";
+      input.blur();
+      updateEngine();
+    }
+  });
+
+  // 搜索框聚焦/离开时更新右侧提示
+  input.addEventListener("focus", updateEngine);
+  input.addEventListener("blur", updateEngine);
+
+</script>
+</body>
+</html>
