@@ -15,7 +15,6 @@
     --text: #ededed;
     --icon: #5e5e5e;
     --faint: #4a4a4a;
-    --hover-bg: rgba(255,255,255,.04);
     --noise: .55;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,7 +53,7 @@
     color: var(--icon);
     text-decoration: none;
     outline: none;
-    transition: background .3s ease, color .3s ease;
+    transition: color .4s cubic-bezier(.4, 0, .2, 1);
   }
   /* logo 统一单色：官方 logo 作为遮罩，颜色由 CSS 决定 */
   .tile i {
@@ -65,7 +64,7 @@
             mask: var(--m) center / contain no-repeat;
   }
   /* 悬停只变白 */
-  .tile:hover, .tile:focus-visible { color: var(--text); background: var(--hover-bg); }
+  .tile:hover, .tile:focus-visible { color: var(--text); }
 
   /* 中屏：三排（每排 8 个） */
   @media (max-width: 1279px) { .wall { --cols: 8; } }
